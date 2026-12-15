@@ -1,0 +1,5 @@
+tools/cand/
+tools/old_img/
+tools/voices/
+tools/*.log
+__pycache__/
