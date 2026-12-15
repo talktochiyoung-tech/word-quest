@@ -1638,7 +1638,11 @@ function checkLock(){
 }
 function goFull(){
   const el = document.documentElement;
-  (el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : Promise.reject()).catch(() => toast('이 기기에서는 전체 화면이 안 돼요. 부모님 버튼으로 열어 주세요'));
+  // 전체 화면이 안 되는 곳(일부 브라우저·미리보기 창)에서는 그냥 열어요: 시작 버튼이 먹통이 되면 안 되니까
+  const openAnyway = () => { if (isFull()) return; lockOff = true; sessionStorage.setItem('wq_unlock', '1'); checkLock(); toast('이 화면에서는 전체 화면이 안 돼서 그냥 열었어요'); };
+  try { const pr = el.requestFullscreen && el.requestFullscreen({ navigationUI: 'hide' }); if (pr && pr.catch) pr.catch(openAnyway); else if (!pr) openAnyway(); }
+  catch(e){ openAnyway(); }
+  setTimeout(openAnyway, 1000);
 }
 function parentUnlock(){
   askPin('🔓 잠금 풀기', '부모님만 전체 화면 없이 쓸 수 있어요 (이번에만)', () => { lockOff = true; sessionStorage.setItem('wq_unlock', '1'); checkLock(); });
