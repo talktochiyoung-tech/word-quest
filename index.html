@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f3f6fb">
 <title>영단어 탐험대</title>
+<meta name="robots" content="noindex,nofollow,noimageindex,noarchive">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -1657,6 +1657,7 @@ history.pushState({ wq: 1 }, '');
 addEventListener('popstate', () => { history.pushState({ wq: 1 }, ''); if ($('#screen').classList.contains('on') && typeof quitAsk === 'function' && Q) quitAsk(); });
 document.addEventListener('contextmenu', e => e.preventDefault());
 checkLock();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 loadPhotos().then(() => { if (PHOTOS.size && !$('#screen').classList.contains('on')) render(); });
 setInterval(() => { if (!$('#screen').classList.contains('on') && !$('#modal').classList.contains('on')) render(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#screen').classList.contains('on') && !$('#modal').classList.contains('on')) render(); });
