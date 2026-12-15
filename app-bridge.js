@@ -63,6 +63,22 @@
   const lock = () => { const s = { type:'screen', released:false, onrelease:null, release(){ s.released = true; return Promise.resolve(); }, addEventListener(){}, removeEventListener(){} }; return s; };
   try { Object.defineProperty(navigator, 'wakeLock', { value:{ request: () => Promise.resolve(lock()) }, configurable:true }); } catch(e){}
 
+  /* 앱 안에서는 '⛶ 전체 화면' 버튼이 필요 없어서 '🏠 처음 화면' 버튼으로 바꿔요 */
+  const isFullBtn = el => el && /⛶|🏠 처음 화면/.test(el.textContent || '');
+  const relabel = () => document.querySelectorAll('button').forEach(b => {
+    if (/⛶/.test(b.textContent)) b.textContent = '🏠 처음 화면';
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button');
+    if (!isFullBtn(b)) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    A.goHome();
+  }, true);
+  document.addEventListener('DOMContentLoaded', () => {
+    relabel();
+    new MutationObserver(relabel).observe(document.body, { childList:true, subtree:true });
+  });
+
   /* 파일 저장(백업 내려받기) → 태블릿 다운로드/우리집 폴더 */
   const click = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function(){
