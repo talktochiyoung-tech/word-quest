@@ -745,6 +745,7 @@ function items(L){
     it.push({ id:'weak', ic:'⚠️', t:'약점 단어 연습', d: wl ? `약점 단어 ${wl}개를 다시 꺼내 봐요` : '약점 단어가 없어요 👏', done: L.weak || !wl, act:() => startWeak(true) });
   }
   const allDone = it.every(x => x.done);
+  if (allDone && !L.allDone){ L.allDone = true; save(); }   // 우리집 퀘스트 '영어 단어' 자동 체크에 써요
   it.push({ id:'ok', ic:'👍', t:'부모님 확인', d: L.ok ? '오늘 미션 완료! 스티커를 받았어요' : '다 했으면 부모님께 보여 드려요',
             done: L.ok, lock: !allDone && '미션을 모두 끝내면 받을 수 있어요', act:parentOk });
   return it;
@@ -785,7 +786,7 @@ function render(){
       <button class="sbtn book" data-a="book">📚 단어장</button>
       <button class="sbtn weak" data-a="weak">⚠️ 약점 노트${wl ? `<span class="bd">${wl}</span>` : ''}</button>
       <button class="sbtn cal" data-a="cal">🗓️ 스티커 달력</button>
-      <button class="sbtn small stat" data-a="stats">📊 공부 통계</button>
+      <button class="sbtn small stat" data-a="stats">📊 공부 통계${new Date().getDay() === 0 && S.repSeen !== weekStart(dkey()) ? '<span class="bd" style="background:#fff;color:#0f766e">주간 리포트</span>' : ''}</button>
       <button class="sbtn small" data-a="set">⚙️ 부모님 설정</button>
       <button class="sbtn small" data-a="full">⛶ 전체 화면</button>
     </div>
@@ -1335,7 +1336,7 @@ const TYPE_KO = { listen:'뜻 고르기', meaning:'영어 고르기', picture:'�
 function recordStat(w, type, ok){
   const s = wst(w), L = todayLog();
   s.n = (s.n || 0) + 1; if (!ok) s.x = (s.x || 0) + 1; s.ls = dkey();
-  L.qn = (L.qn || 0) + 1; if (!ok) L.qx = (L.qx || 0) + 1;
+  L.qn = (L.qn || 0) + 1; if (!ok){ L.qx = (L.qx || 0) + 1; if (type !== 'order'){ L.wx = L.wx || {}; L.wx[w.k] = (L.wx[w.k] || 0) + 1; } }
   S.tstat = S.tstat || {}; const t = S.tstat[type] = S.tstat[type] || [0, 0]; t[0]++; if (!ok) t[1]++;
   save();
 }
@@ -1633,6 +1634,7 @@ function stFilter(){
     <select onchange="ST.f=this.value;stTable()">${fOpts}</select>
     <select onchange="ST.sort=this.value;stTable()">${sOpts}</select>
     <button class="btn" onclick="Object.assign(ST,{q:'',day:'all',f:'all',sort:'x'});stRender()">초기화</button>
+    <button class="btn" onclick="openPrint('table')">🖨️ 이 단어로 시험지</button>
     <span class="n" id="stN"></span></div>`;
 }
 function stList(){
@@ -1677,7 +1679,7 @@ function stRender(){
   const el = $('#stats'); if (!el) return;
   const y = el.scrollTop;
   const first = Object.entries(S.log).filter(([, L]) => L.qn).map(([k]) => k).sort()[0];
-  el.innerHTML = stSummary() + (first ? '' : '<p class="hint" style="margin:-4px 0 10px">✏️ 문제별 기록(나온 횟수·틀린 횟수·정답률)은 이 화면을 만든 날부터 쌓여요. 공부 시간과 정식 테스트 틀림은 예전 기록도 들어 있어요.</p>')
+  el.innerHTML = `<div class="row" style="gap:8px;margin-bottom:10px"><button class="btn pri" onclick="openReport()">📅 주간 리포트</button><button class="btn" onclick="openPrint('most')">🖨️ 시험지 만들기</button></div>` + stSummary() + (first ? '' : '<p class="hint" style="margin:-4px 0 10px">✏️ 문제별 기록(나온 횟수·틀린 횟수·정답률)은 이 화면을 만든 날부터 쌓여요. 공부 시간과 정식 테스트 틀림은 예전 기록도 들어 있어요.</p>')
     + stCharts() + stFilter() + '<div id="stTable"></div>';
   const sels = el.querySelectorAll('.st-filter select'); sels[0].value = ST.day; sels[1].value = ST.f; sels[2].value = ST.sort;
   stTable(); el.scrollTop = y;
@@ -1686,6 +1688,155 @@ function stRender(){
 function openStats(){
   openScreen(head('📊 공부 통계', 0, 0, false) + '<div class="list" id="stats"></div>');
   stRender();
+}
+
+/* ---------- 💾 매주 자동 백업 ----------
+   일요일 저녁 7시가 지나면 다음에 화면을 누를 때 기록 파일을 다운로드 폴더에 저장해요 (우리집 앱: 다운로드 > 우리집 폴더).
+   브라우저는 화면을 눌러야 다운로드를 허락해서, 누르는 순간에 저장해요. */
+const WQ_BACKUP_KEY = 'wordquest.lastBackup';
+function lastSundayEvening(){
+  const d = new Date(); d.setHours(19, 0, 0, 0);
+  d.setDate(d.getDate() - d.getDay());
+  if (d > new Date()) d.setDate(d.getDate() - 7);
+  return d.getTime();
+}
+function backupDue(){
+  let last = 0; try { last = +localStorage.getItem(WQ_BACKUP_KEY) || 0; } catch(e){ return false; }
+  if (!last){ try { localStorage.setItem(WQ_BACKUP_KEY, String(Date.now())); } catch(e){} return false; }   // 처음 쓰는 날은 기준만 기록
+  return last < lastSundayEvening();
+}
+document.addEventListener('pointerup', () => {
+  if (!S || !backupDue()) return;
+  exportData('주간');
+  toast('💾 이번 주 영단어 기록을 다운로드 폴더에 백업했어요');
+}, true);
+
+/* ---------- 📅 주간 리포트 (월~일) ---------- */
+function weekStart(k){ const [y, m, d] = k.split('-').map(Number); const dt = new Date(y, m - 1, d); return addDays(k, -((dt.getDay() + 6) % 7)); }
+function weekData(ws){
+  const days = Array.from({ length: 7 }, (_, i) => addDays(ws, i)), logs = days.map(d => S.log[d]).filter(Boolean);
+  const sec = logs.reduce((a, L) => a + Object.values(L.sec || {}).reduce((x, y) => x + y, 0), 0);
+  const qn = logs.reduce((a, L) => a + (L.qn || 0), 0), qx = logs.reduce((a, L) => a + (L.qx || 0), 0);
+  const wx = {}; logs.forEach(L => Object.entries(L.wx || {}).forEach(([k, v]) => wx[k] = (wx[k] || 0) + v));
+  const newW = [...new Set(logs.filter(L => L.type === 'day' && L.test).flatMap(L => dayWords(L.day).map(w => w.k)))];
+  return { days, logs, sec, qn, qx, wx, newW, studied: logs.filter(L => (L.sec && Object.keys(L.sec).length) || L.qn).length,
+    tests: days.map(d => S.log[d]).map((L, i) => L && (L.test || L.wtest) ? { d: days[i], r: L.test || L.wtest, wk: !!L.wtest } : null).filter(Boolean),
+    stickers: S.stickers.filter(s => s.d >= ws && s.d <= days[6]).length };
+}
+let RW = null;   // 지금 보고 있는 주
+function openReport(ws){
+  RW = ws || weekStart(dkey());
+  if (RW === weekStart(dkey())) { S.repSeen = RW; save(); }
+  const W = weekData(RW), P = weekData(addDays(RW, -7));
+  const acc = x => x.qn ? Math.round((x.qn - x.qx) / x.qn * 100) : null;
+  const a = acc(W), pa = acc(P);
+  const diff = (v, pv, unit) => pv == null || v == null ? '' : v === pv ? ' <small style="color:#64748b">지난주와 같아요</small>'
+    : ` <small style="color:${v > pv ? '#047857' : '#c2410c'}">${v > pv ? '▲' : '▼'} ${Math.abs(v - pv)}${unit} (지난주 ${pv}${unit})</small>`;
+  const min = Math.round(W.sec / 60), pmin = Math.round(P.sec / 60);
+  const top = Object.entries(W.wx).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([k, v]) => ({ w: BYK.get(k), v })).filter(x => x.w);
+  const mins = W.days.map(d => { const L = S.log[d]; return [L ? Math.round(Object.values(L.sec || {}).reduce((x, y) => x + y, 0) / 6) / 10 : 0]; });
+  const isNow = RW === weekStart(dkey());
+  modal(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><button class="btn" onclick="openReport(addDays(RW,-7))">◀</button>
+      <h2 style="flex:1;text-align:center">📅 ${stMD(RW)} ~ ${stMD(W.days[6])} 주간 리포트</h2>
+      <button class="btn" ${isNow ? 'disabled style="opacity:.3"' : ''} onclick="openReport(addDays(RW,7))">▶</button></div>
+    <div class="st-tiles" style="grid-template-columns:repeat(4,1fr)">
+      <div class="card"><b>${W.studied}일</b><span>공부한 날 (7일 중)</span></div>
+      <div class="card"><b>${min}분</b><span>공부 시간${pmin ? ` · 지난주 ${pmin}분` : ''}</span></div>
+      <div class="card"><b>${W.qn}</b><span>푼 문제</span></div>
+      <div class="card"><b>${a == null ? '-' : a + '%'}</b><span>한 번에 맞힌 비율</span></div></div>
+    <div class="st-grid">
+      <div class="card st-card"><h3>⏱ 요일별 공부 시간 (분)</h3><div class="sub" id="wkMin-tip">막대를 누르면 그날 기록이 보여요</div>
+        ${stBars('wkMin', W.days, mins, [ST_MIN], (d, v) => `${stMD(d)}(${stDOW(d)}) · ${v[0]}분`)}</div>
+      <div class="card st-card"><h3>📝 이번 주 결과</h3>
+        <p style="margin:6px 0">정답률 <b>${a == null ? '-' : a + '%'}</b>${diff(a, pa, '%p')}</p>
+        <p style="margin:6px 0">공부 시간 <b>${min}분</b>${diff(min, pmin || null, '분')}</p>
+        <p style="margin:6px 0">새로 배운 단어 <b>${W.newW.length}개</b> · 받은 스티커 <b>${W.stickers}개</b></p>
+        <p style="margin:6px 0">테스트: ${W.tests.length ? W.tests.map(t => `<span class="chip" style="background:#f1f5f9;margin:2px">${stMD(t.d)} ${t.wk ? '🏆' : '📝'} ${t.r.c}/${t.r.n}</span>`).join('') : '아직 없어요'}</p></div>
+    </div>
+    <div class="card st-card" style="margin-bottom:12px"><h3>❌ 이번 주 가장 많이 틀린 단어</h3>
+      ${top.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${top.map(x => `<span class="chip" style="font-size:16px;padding:6px 12px;background:#fff7ed;box-shadow:inset 3px 0 0 #ea580c;cursor:pointer" onclick="sayI(${x.w.i})">${x.w.emo || ''} <b>${esc(x.w.w)}</b> ${esc(meaningText(x.w))} · ${x.v}번</span>`).join('')}</div>`
+        : '<p class="hint">이번 주에 틀린 단어가 없어요 👏</p>'}
+      ${W.newW.length ? `<p class="hint" style="margin-top:10px">새로 배운 단어: ${keysToWords(W.newW).map(w => esc(w.w)).join(', ')}</p>` : ''}</div>
+    <div class="row" style="justify-content:flex-end">
+      ${Object.keys(W.wx).length ? `<button class="btn" onclick="openPrint('week')">🖨️ 이번 주 틀린 단어로 시험지</button>` : ''}
+      <button class="btn pri" onclick="closeModal()">닫기</button></div>`, true);
+}
+
+/* ---------- 🖨️ 인쇄용 시험지 ---------- */
+const PR = { src: 'weak', form: 'mix', hint: true, ans: true };
+function printSources(){
+  const ws = weekStart(dkey()), W = weekData(ws);
+  const weekWrong = Object.entries(W.wx).sort((a, b) => b[1] - a[1]).map(([k]) => BYK.get(k)).filter(Boolean);
+  const most = WORDS.filter(w => (peek(w).x || 0) + (peek(w).wrong || 0) > 0).sort((a, b) => ((peek(b).x || 0) + (peek(b).wrong || 0) * 2) - ((peek(a).x || 0) + (peek(a).wrong || 0) * 2));
+  const today = todayLog().type === 'day' ? dayWords(todayLog().day) : [];
+  const src = [
+    { k: 'weak', t: '⚠️ 약점 단어', w: weakList() },
+    { k: 'week', t: '📅 이번 주 틀린 단어', w: weekWrong },
+    { k: 'most', t: '❌ 지금까지 많이 틀린 단어', w: most },
+    { k: 'today', t: '🔤 오늘 단어', w: today }
+  ];
+  if ($('#stTable')) src.push({ k: 'table', t: '📊 통계 표에 보이는 단어', w: stList() });
+  return src.map(s => Object.assign(s, { w: s.w.slice(0, 40) }));
+}
+function openPrint(src){
+  if (src) PR.src = src;
+  const srcs = printSources();
+  if (!srcs.find(s => s.k === PR.src)) PR.src = 'weak';
+  const opt = (k, v, t) => `<button class="btn ${PR[k] === v ? 'pri' : ''}" onclick="PR.${k}=${JSON.stringify(v).replace(/"/g, "'")};openPrint()">${t}</button>`;
+  const cur = srcs.find(s => s.k === PR.src);
+  modal(`<h2>🖨️ 시험지 만들기</h2>
+    <p class="hint">종이에 뽑아서 받아쓰기처럼 풀어요. 한 장에 최대 40개</p>
+    <div style="text-align:left;margin:12px 0">
+      <div class="lab" style="font-weight:700;margin:8px 0 6px">어떤 단어?</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px">${srcs.map(s => `<button class="btn ${PR.src === s.k ? 'pri' : ''}" ${s.w.length ? '' : 'disabled style="opacity:.4"'} onclick="PR.src='${s.k}';openPrint()">${s.t} ${s.w.length}개</button>`).join('')}</div>
+      <div class="lab" style="font-weight:700;margin:14px 0 6px">문제 모양</div>
+      <div class="row" style="gap:6px">${opt('form', 'mix', '섞어서')}${opt('form', 'ko', '영어 보고 뜻 쓰기')}${opt('form', 'en', '뜻 보고 영어 쓰기')}</div>
+      <div class="lab" style="font-weight:700;margin:14px 0 6px">더하기</div>
+      <div class="row" style="gap:6px">${opt('hint', !PR.hint, PR.hint ? '✅ 영어 첫 글자 힌트' : '⬜ 영어 첫 글자 힌트')}${opt('ans', !PR.ans, PR.ans ? '✅ 정답지 붙이기' : '⬜ 정답지 붙이기')}</div>
+    </div>
+    ${cur && cur.w.length ? `<p class="hint">${cur.w.slice(0, 12).map(w => esc(w.w)).join(', ')}${cur.w.length > 12 ? ' …' : ''}</p>` : '<p class="hint">이 종류에는 아직 단어가 없어요</p>'}
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" onclick="closeModal()">닫기</button>
+      <button class="btn pri" ${cur && cur.w.length ? '' : 'disabled style="opacity:.4"'} onclick="makeSheet()">🖨️ 인쇄하기</button></div>`);
+}
+function sheetHtml(words, title){
+  const items = shuffle(words.slice()).map((w, i) => ({ w, en: PR.form === 'en' || (PR.form === 'mix' && i % 2 === 1) }));
+  const hint = w => PR.hint ? `<span class="h">${esc(w.w[0])}${'_ '.repeat(Math.max(0, w.w.length - 1)).trim()}</span>` : '';
+  const q = items.map((x, i) => x.en
+    ? `<li><span class="p">${esc(x.w.m.map(m => m.k).join(' / '))}</span><span class="line">${hint(x.w)}</span></li>`
+    : `<li><span class="p en">${esc(x.w.w)}</span><span class="line"></span></li>`).join('');
+  const a = items.map((x, i) => `<li><b>${esc(x.w.w)}</b> ${esc(meaningText(x.w))}</li>`).join('');
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:'Gowun Dodum',sans-serif;color:#111;margin:0}
+h1{font-family:Jua,sans-serif;font-weight:400;font-size:26px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:14px}
+.meta{font-size:14px;text-align:right;line-height:1.7}
+ol{columns:2;column-gap:28px;margin:0;padding-left:26px;font-size:17px}
+li{break-inside:avoid;padding:9px 0 9px 4px;border-bottom:1px dashed #bbb;display:flex;gap:10px;align-items:flex-end}
+.p{flex:none;max-width:52%}.p.en{font-size:20px;font-weight:700}
+.line{flex:1;border-bottom:1.5px solid #333;min-height:24px;color:#888;font-size:16px;letter-spacing:1px}
+.ans{break-before:page}.ans ol{font-size:14px}.ans li{padding:4px 0;display:block}
+.tip{font-size:13px;color:#555;margin:-6px 0 12px}</style></head><body>
+<div class="top"><h1>🧭 ${esc(title)}</h1><div class="meta">이름: ${esc(S.settings.name)}<br>날짜: ${dkey()} · 점수: ____ / ${items.length}</div></div>
+<div class="tip">${PR.form === 'ko' ? '영어 단어를 보고 뜻을 써요' : PR.form === 'en' ? '뜻을 보고 영어로 써요' : '영어는 뜻을, 뜻은 영어로 써요'}</div>
+<ol>${q}</ol>
+${PR.ans ? `<div class="ans"><div class="top"><h1>✅ 정답</h1><div class="meta">${esc(title)}</div></div><ol>${a}</ol></div>` : ''}
+</body></html>`;
+}
+function makeSheet(){
+  const s = printSources().find(x => x.k === PR.src); if (!s || !s.w.length) return;
+  const title = `영단어 시험지 · ${s.t.replace(/^\S+\s/, '')}`, html = sheetHtml(s.w, title);
+  closeModal();
+  if (window.AndroidApp){
+    if (AndroidApp.printHtml) AndroidApp.printHtml(html, title);
+    else toast('우리집 앱을 새 버전(1.3)으로 업데이트하면 인쇄할 수 있어요');
+    return;
+  }
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  f.onload = () => setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 400);
+  f.srcdoc = html;
 }
 
 /* ---------- 약점 노트 (4칸 노트) ---------- */
@@ -1704,7 +1855,7 @@ function openWeak(){
   openScreen(head('⚠️ 약점 노트', 0, 0, false) + `<div class="list">
     <div class="card intro"><div style="flex:1">정식 테스트에서 <b style="color:#e11d48">2번 이상 틀린 단어</b>가 모여요. <span style="background:linear-gradient(transparent 45%,#fde047 45%)">형광펜</span> = 자주 헷갈린 뜻<br>
     연습에서 <b>서로 다른 날 3번</b> 한 번에 맞히면 🎓 졸업! ${grads ? `(지금까지 ${grads}개 졸업)` : ''}</div>
-    ${list.length ? `<button class="go" style="font-size:22px;padding:12px 24px" onclick="startWeak(false)">✏️ 약점 단어 연습하기</button>` : '<span style="color:#16a34a">지금은 약점 단어가 없어요! 👏</span>'}</div>
+    ${list.length ? `<button class="go" style="font-size:22px;padding:12px 24px" onclick="startWeak(false)">✏️ 약점 단어 연습하기</button><button class="btn" style="margin-left:8px" onclick="openPrint('weak')">🖨️ 시험지</button>` : '<span style="color:#16a34a">지금은 약점 단어가 없어요! 👏</span>'}</div>
     ${cards}</div>`);
 }
 
@@ -1792,7 +1943,7 @@ function showSettings(){
   <div class="card"><h3>🔐 비밀번호와 기록</h3>
     <div class="srow"><label>부모님 비밀번호 바꾸기</label><button class="btn" onclick="changePin()">바꾸기</button></div>
     <div class="srow"><label>기록 백업<small>기록은 이 기기 브라우저에만 있어요</small></label>
-      <button class="btn" onclick="exportData()">내보내기</button><button class="btn" onclick="$('#bk').click()">가져오기</button><input id="bk" type="file" accept=".json" hidden onchange="importData(this.files[0]);this.value=''"></div>
+      <button class="btn" onclick="exportData('')">내보내기</button><button class="btn" onclick="$('#bk').click()">가져오기</button><input id="bk" type="file" accept=".json" hidden onchange="importData(this.files[0]);this.value=''"></div>
     <div class="srow"><label>오늘 미션 다시 시작<small>오늘 체크한 것만 지워요</small></label><button class="btn danger" onclick="resetToday()">오늘 초기화</button></div>
     <div class="srow"><label>모든 기록 지우기<small>진도·틀린 횟수·스티커가 모두 사라져요</small></label><button class="btn danger" onclick="resetAll()">전체 초기화</button></div>
   </div></div></div>`);
@@ -1818,9 +1969,10 @@ function resetAll(){
   S = Object.assign(JSON.parse(JSON.stringify(DEF)), { settings: S.settings, extra: S.extra }); save(); toast('모든 기록을 지웠어요'); showSettings();
 }
 function clearExtra(){ if (!confirm(`불러온 단어 ${S.extra.length}개를 지울까요?`)) return; S.extra = []; buildWords(); save(); showSettings(); }
-function exportData(){
+function exportData(tag){
   const blob = new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `영단어탐험대_기록_${dkey()}.json`; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `영단어탐험대_기록_${dkey()}${tag ? '_' + tag : ''}.json`; a.click();
+  try { localStorage.setItem(WQ_BACKUP_KEY, String(Date.now())); } catch(e){}
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function importData(f){
