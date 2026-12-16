@@ -171,6 +171,59 @@ html,body{overscroll-behavior:none}
 .tiles button.used{visibility:hidden}
 .tiles button.bad{animation:shake .35s;border-color:#ef4444}
 .tiles button.hint{border-color:#22c55e;box-shadow:0 0 0 5px #bbf7d0}
+/* 문장 순서 맞추기 */
+.osent{display:flex;gap:10px;justify-content:center;align-items:flex-end;flex-wrap:wrap;min-height:64px;margin:16px 0 22px;font-family:Jua,sans-serif;font-size:32px}
+.osent span{min-width:70px;height:52px;border-bottom:4px solid #94a3b8;padding:0 6px;display:grid;place-items:center}
+.osent span.f{border-color:#22c55e;color:#15803d}
+.otiles{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.otiles button{padding:10px 20px;border-radius:16px;background:#fff;border:3px solid #c7d2fe;font-family:Jua,sans-serif;font-size:30px;box-shadow:0 4px 0 #c7d2fe}
+.otiles button.used{visibility:hidden}
+.otiles button.bad{animation:shake .35s;border-color:#ef4444}
+.otiles button.hint{border-color:#22c55e;box-shadow:0 0 0 5px #bbf7d0}
+/* 공부 통계 */
+.sbtn.stat{background:#0f766e;color:#fff;border-color:#0f766e}
+.st-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:12px}
+.st-tiles .card{padding:12px 14px}
+.st-tiles b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:28px;color:var(--ink)}
+.st-tiles span{font-size:13px;color:var(--muted);font-weight:700}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.st-card{padding:14px 16px}
+.st-card h3{font-size:19px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+.st-card .sub{font-size:13px;color:var(--muted);min-height:18px;margin-bottom:6px}
+.st-card svg{display:block;width:100%;height:auto;overflow:visible}
+.st-card svg .hit{fill:transparent;cursor:pointer}
+.st-card svg text{font-family:'Gowun Dodum',sans-serif;fill:#64748b;font-size:12px}
+.st-card svg .lbl{fill:var(--ink);font-weight:700}
+.st-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#475569;font-weight:700}
+.st-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.seg{display:flex;gap:2px;height:30px;border-radius:8px;overflow:hidden;margin:10px 0 10px}
+.seg div{min-width:2px}
+.seg-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;font-size:14px;color:#475569}
+.seg-l b{color:var(--ink)}
+.seg-l i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tbar{display:grid;grid-template-columns:120px 1fr 92px;align-items:center;gap:10px;font-size:14px;margin:7px 0}
+.tbar .tr{height:16px;background:#f1f5f9;border-radius:4px;overflow:hidden}
+.tbar .tr i{display:block;height:100%;background:#0d9488;border-radius:0 4px 4px 0}
+.tbar em{font-style:normal;color:#475569;font-weight:700;text-align:right}
+.rangebtn{display:flex;gap:4px;margin-left:auto}
+.rangebtn button{padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:#64748b}
+.rangebtn button.on{background:#0f766e;color:#fff;border-color:#0f766e}
+.st-filter{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 14px;margin-bottom:8px;position:sticky;top:0;z-index:2}
+.st-filter input,.st-filter select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-size:15px;background:#fff;font-family:inherit}
+.st-filter input{width:170px}
+.st-filter .n{margin-left:auto;color:var(--muted);font-weight:700;font-size:14px}
+.st-table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:14px;font-size:15px}
+.st-table th{position:sticky;top:var(--stf,60px);z-index:1;background:#f8fafc;color:#64748b;font-size:13px;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.st-table td{padding:8px 10px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+.st-table td.m{white-space:normal;color:#475569;max-width:220px}
+.st-table td.nr{text-align:right;font-variant-numeric:tabular-nums}
+.st-table tr{cursor:pointer}
+.st-table tbody tr:active{background:#f0fdfa}
+.st-table .w{font-weight:700;font-size:17px}
+.st-table .acc{display:flex;align-items:center;gap:6px}
+.st-table .acc .tr{width:70px;height:8px;background:#f1f5f9;border-radius:4px;overflow:hidden}
+.st-table .acc .tr i{display:block;height:100%;border-radius:4px}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
 .ans{padding:12px 18px;width:100%;text-align:left}
 .ans .mk{font-family:Jua,sans-serif;font-size:24px;display:flex;gap:10px;align-items:center;padding:3px 0}
 .selfgrade{display:flex;gap:12px}
@@ -409,7 +462,7 @@ function estSec(L, id){
   const P = pace(), n = dayWords(L.day).length;
   return { read: n * P.read, und: n * P.und, t0: n * P.q * 1.2, t1: Math.max(4, n * 0.6) * P.q * 1.2, t2: Math.max(4, n * 0.4) * P.q * 1.2,
            rev: L.type === 'day' ? revSet(L).length * P.q * 1.2 : 0, test: n * P.q * 1.1,
-           wtest: L.type !== 'day' ? weekendSet(L).length * P.q * 1.1 * (1 + SPELL_WEEKEND * 0.8) : 0, place: Math.min(PLACE_N, WORDS.length - S.place.i) * 9, weak: Math.min(weakList().length, 12) * P.q * 1.3 * (L.type !== 'day' ? 1 + SPELL_WEAK * 0.8 : 1), ok: 0 }[id] || 0;
+           wtest: L.type !== 'day' ? weekendSet(L).length * P.q * 1.1 * WK_SLOW(SPELL_WEEKEND) : 0, place: Math.min(PLACE_N, WORDS.length - S.place.i) * 9, weak: Math.min(weakList().length, 12) * P.q * 1.3 * (L.type !== 'day' ? WK_SLOW(SPELL_WEAK) : 1), ok: 0 }[id] || 0;
 }
 // 최근 평일 7일 평균 공부 시간과 단어 수 추천
 function timeAdvice(){
@@ -655,7 +708,7 @@ function weekendWords(L){
   const due = WORDS.filter(w => dayOf(w) < S.day).filter(w => { const s = peek(w); return s.due && s.due <= today && !pool.includes(w); })
     .sort((a, b) => peek(a).due < peek(b).due ? -1 : 1);
   const isPri = w => peek(w).wrong > 0 || peek(w).hard;
-  const P = pace(), cap = clampN(Math.floor((AIM_SEC - Math.min(weakList().length, 12) * P.q * 1.3 * (1 + SPELL_WEAK * 0.8)) / (P.q * 1.1 * (1 + SPELL_WEEKEND * 0.8))), 15, 70);
+  const P = pace(), cap = clampN(Math.floor((AIM_SEC - Math.min(weakList().length, 12) * P.q * 1.3 * WK_SLOW(SPELL_WEAK)) / (P.q * 1.1 * WK_SLOW(SPELL_WEEKEND))), 15, 70);
   return [...new Set(shuffle(pool.filter(isPri)).concat(due, shuffle(pool.filter(w => !isPri(w)))))].slice(0, cap);
 }
 function weekendSet(L){ if (!L.wset){ L.wset = weekendWords(L).map(w => w.k); save(); } return keysToWords(L.wset); }
@@ -732,6 +785,7 @@ function render(){
       <button class="sbtn book" data-a="book">📚 단어장</button>
       <button class="sbtn weak" data-a="weak">⚠️ 약점 노트${wl ? `<span class="bd">${wl}</span>` : ''}</button>
       <button class="sbtn cal" data-a="cal">🗓️ 스티커 달력</button>
+      <button class="sbtn small stat" data-a="stats">📊 공부 통계</button>
       <button class="sbtn small" data-a="set">⚙️ 부모님 설정</button>
       <button class="sbtn small" data-a="full">⛶ 전체 화면</button>
     </div>
@@ -763,7 +817,7 @@ $('#app').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.m) return tapMission(+b.dataset.m);
   if (b.dataset.say) return sayI(+b.dataset.say);
-  ({ book: openBook, weak: openWeak, cal: () => openCal(), set: openSettings, full: toggleFull, toDay: weekendToDay }[b.dataset.a] || (() => {}))();
+  ({ book: openBook, weak: openWeak, cal: () => openCal(), set: openSettings, stats: openStats, full: toggleFull, toDay: weekendToDay }[b.dataset.a] || (() => {}))();
 });
 function tapMission(i){
   const x = HOME_ITEMS[i]; if (!x) return;
@@ -1091,7 +1145,15 @@ function typesFor(w, mode){
 }
 const canSpell = (w, long) => S.settings.spell && (long ? /^[a-z]{2,10}$/i : /^[a-z]{2,8}$/i).test(w.w);
 const SPELL_WEEKEND = 0.5, SPELL_WEAK = 0.4;   // 주말 테스트 / 주말 약점 연습에서 철자 문제 비율
+const ORDER_WEEKEND = 0.25;                    // 주말에 문장 순서 맞추기 비율
+const WK_SLOW = sp => 1 + sp * 0.8 + ORDER_WEEKEND * 1.2;   // 주말 문제는 철자·문장 순서 때문에 더 오래 걸려요
+// 문장 순서 맞추기에 쓸 예문: 단어 3~9개짜리
+function orderCands(w){
+  return [{ ex: w.ex, ko: w.exKo, au: w.exAu }].concat(senses(w).map(m => ({ ex: m.ex, ko: m.exKo, au: m.au })))
+    .filter(c => c.ex && c.ko && /^[A-Za-z][A-Za-z' ,]*[A-Za-z][.!?]*$/.test(c.ex.trim()) && c.ex.trim().split(/\s+/).length >= 3 && c.ex.trim().split(/\s+/).length <= 9);
+}
 function pickType(w, mode, spellP){
+  if (spellP && Math.random() < ORDER_WEEKEND && orderCands(w).length) return 'order';   // 주말: 문장 순서 맞추기
   if (spellP && canSpell(w, true) && Math.random() < spellP) return 'spell';   // 주말: 철자 끼워넣기 더 많이
   const t = typesFor(w, mode);
   if (mode === 'test'){
@@ -1189,6 +1251,20 @@ function renderQ(it){
       <div class="slots" id="slots">${letters.map(() => '<span></span>').join('')}</div>
       <div class="tiles" id="tiles">${tiles.map((c, j) => `<button onclick="tile(${j})">${esc(c)}</button>`).join('')}</div></div></div>`;
     speak = true;
+  } else if (it.type === 'order'){
+    const c = pick(orderCands(w)), ex = c.ex.trim();
+    const end = (ex.match(/[.!?]+$/) || [''])[0];
+    const words = ex.slice(0, ex.length - end.length).replace(/,/g, ' ,').split(/\s+/).filter(Boolean)
+      .reduce((a, t) => { if (t === ',' && a.length) a[a.length - 1] += ','; else a.push(t); return a; }, []);
+    let tiles = shuffle(words.map((t, j) => j));
+    if (tiles.every((j, x) => words[j] === words[x])) tiles = tiles.reverse();
+    Q.od = { words, tiles, pos: 0, used: [], miss: 0 };
+    Q.sentence = { au: c.au, text: ex };
+    body = `<div class="qask">🧩 문장 순서 맞추기 · 뜻에 맞게 단어를 차례로 눌러요</div>
+      <div class="qprompt" style="font-size:30px;margin-top:10px">${esc(c.ko)}</div>
+      <div class="osent" id="osent">${words.map(() => '<span></span>').join('')}<b>${esc(end)}</b></div>
+      <div class="otiles" id="otiles">${tiles.map((j, x) => `<button onclick="otile(${x})">${esc(words[j])}</button>`).join('')}</div>
+      <button class="pill" onclick="playSeq([Q.sentence])">🔊 힌트: 문장 듣기</button>`;
   } else { // recall: 가리고 말로 꺼내기
     body = `<div class="duo even"><div class="col"><div class="qask">뜻을 소리 내어 말해 봐요!${w.m.length > 1 ? ` <b style="color:#c2410c">뜻이 ${w.m.length}개!</b>` : ''}</div>
       <div class="bigword" onclick="sayI(${w.i})">${esc(w.w)}</div><button class="pill" onclick="sayI(${w.i})">🔊 다시 듣기</button></div>
@@ -1234,13 +1310,43 @@ function tile(j){
     }
   }
 }
-const TYPE_KO = { listen:'뜻 고르기', meaning:'영어 고르기', picture:'사진 보고 고르기', blank:'빈칸 채우기', sense:'문장 속 뜻 고르기', ant:'반대말 찾기', spell:'철자 맞추기', recall:'뜻 말하기' };
+function otile(x){
+  if (Q.lock) return;
+  const od = Q.od, bs = document.querySelectorAll('#otiles button');
+  if (od.used.includes(x)) return;
+  if (od.words[od.tiles[x]] === od.words[od.pos]){
+    od.used.push(x); bs[x].classList.add('used');
+    const slot = document.querySelectorAll('#osent span')[od.pos];
+    slot.textContent = od.words[od.pos]; slot.classList.add('f');
+    od.pos++;
+    bs.forEach(b => b.classList.remove('hint'));
+    if (od.pos === od.words.length){ playSeq([Q.sentence]); if (od.miss) Q.note = '문장 순서가 헷갈렸어요'; answered(od.miss === 0, false, true); }
+  } else {
+    od.miss++; sfx('no');
+    bs[x].classList.remove('bad'); void bs[x].offsetWidth; bs[x].classList.add('bad');
+    if (od.miss >= 2){
+      const k = od.tiles.findIndex((j, y) => od.words[j] === od.words[od.pos] && !od.used.includes(y));
+      if (k >= 0) bs[k].classList.add('hint');
+    }
+  }
+}
+const TYPE_KO = { listen:'뜻 고르기', meaning:'영어 고르기', picture:'사진 보고 고르기', blank:'빈칸 채우기', sense:'문장 속 뜻 고르기', ant:'반대말 찾기', spell:'철자 맞추기', recall:'뜻 말하기', order:'문장 순서 맞추기' };
+// 통계: 단어별(나온 횟수 n, 틀린 횟수 x, 마지막 날 ls) · 날짜별(문제 qn, 틀림 qx) · 문제 유형별 [문제, 틀림]
+function recordStat(w, type, ok){
+  const s = wst(w), L = todayLog();
+  s.n = (s.n || 0) + 1; if (!ok) s.x = (s.x || 0) + 1; s.ls = dkey();
+  L.qn = (L.qn || 0) + 1; if (!ok) L.qx = (L.qx || 0) + 1;
+  S.tstat = S.tstat || {}; const t = S.tstat[type] = S.tstat[type] || [0, 0]; t[0]++; if (!ok) t[1]++;
+  save();
+}
 function answered(ok, shown, spelled){
   if (Q.lock) return; Q.lock = true;
   const it = Q.queue[0], w = it.w;
   if (Q.first[w.k] === undefined){
-    Q.first[w.k] = ok;
-    if (!ok){
+    // 문장 순서 맞추기는 단어를 몰라서 틀린 게 아니라서, 단어 점수는 맞은 걸로 쳐요 (통계에는 따로 남아요)
+    Q.first[w.k] = it.type === 'order' ? true : ok;
+    recordStat(w, it.type, ok);
+    if (!ok && it.type !== 'order'){
       const s = wst(w);
       s.last = { t: TYPE_KO[it.type] || '', pick: Q.picked || '', note: Q.note || '', d: dkey(), sense: it.type === 'sense' ? Q.senseIdx : null };
       if (it.type === 'sense'){ s.mm = s.mm || {}; s.mm[Q.senseIdx] = (s.mm[Q.senseIdx] || 0) + 1; }
@@ -1424,6 +1530,163 @@ function wordInfo(i){
   setTimeout(() => sayI(i), 200);
 }
 function toggleHard(i){ const s = wst(WORDS[i]); s.hard = !s.hard; save(); wordInfo(i); refreshBook(); }
+
+/* ---------- 📊 공부 통계 ----------
+   단어별: 나온 횟수(문제로 나온 횟수) · 틀린 횟수 · 정답률 · 정식 테스트 틀림 · 다음 복습
+   날짜별: 공부 시간 · 푼 문제(맞힘/틀림) / 단어 상태 분포 / 문제 유형별 정답률 */
+const ST = { q: '', day: 'all', f: 'all', sort: 'x', range: 14 };
+const ST_OK = '#3b82f6', ST_NO = '#ea580c', ST_MIN = '#0d9488';   // 색약 구분 확인한 색
+const ST_STATUS = [
+  { k: 'weak',  t: '⚠️ 약점',        c: '#ea580c' },
+  { k: 'known', t: '✅ 처음부터 앎',   c: '#a855f7' },
+  { k: 'long',  t: '🏅 오래 기억',     c: '#059669' },
+  { k: 'learn', t: '📘 배우는 중',     c: '#2563eb' },
+  { k: 'new',   t: '⬜ 아직 안 배움',  c: '#cbd5e1' }
+];
+const ST_BY = Object.fromEntries(ST_STATUS.map(x => [x.k, x]));
+function wStatus(w){
+  const s = peek(w), d = dayOf(w);
+  if (isWeak(w)) return 'weak';
+  if (!d) return 'known';
+  if ((s.box || 0) >= 2) return 'long';
+  if (d <= S.day || s.n) return 'learn';
+  return 'new';
+}
+const stMD = k => k ? `${+k.slice(5, 7)}/${+k.slice(8)}` : '-';
+const stDOW = k => { const [y, m, d] = k.split('-').map(Number); return '일월화수목금토'[new Date(y, m - 1, d).getDay()]; };
+function stDays(n){ const t = dkey(), out = []; for (let i = n - 1; i >= 0; i--) out.push(addDays(t, -i)); return out; }
+function stNice(v){ for (const s of [5, 10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 300, 500, 1000]) if (v <= s) return s; return Math.ceil(v / 500) * 500; }
+const ST_TIPS = {};
+function stTip(id, i){
+  const el = $('#' + id + '-tip'); if (el) el.textContent = ST_TIPS[id][i];
+  document.querySelectorAll(`#${id} .sb`).forEach(b => b.style.opacity = +b.dataset.i === i ? 1 : 0.45);
+}
+// 날짜별 막대 (쌓기 가능). vals[i] = [아래 값, 위 값 …]
+function stBars(id, days, vals, colors, tip){
+  const W = 560, H = 180, pl = 34, pb = 22, pt = 16, ph = H - pb - pt, n = days.length, bw = (W - pl) / n;
+  const tot = vals.map(v => v.reduce((a, b) => a + b, 0)), top = stNice(Math.max(1, ...tot));
+  ST_TIPS[id] = days.map((d, i) => tip(d, vals[i]));
+  let g = '';
+  for (const f of [0, 0.5, 1]){
+    const y = pt + ph - ph * f;
+    g += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="${f ? '#eef2f7' : '#cbd5e1'}" stroke-width="1"/><text x="${pl - 6}" y="${y + 4}" text-anchor="end">${Math.round(top * f)}</text>`;
+  }
+  const step = n > 20 ? 5 : n > 10 ? 2 : 1, w = Math.max(5, Math.min(26, bw * 0.62));
+  days.forEach((d, i) => {
+    const x = pl + i * bw + (bw - w) / 2;
+    let y = pt + ph;
+    const segs = vals[i].map((v, j) => ({ v, j })).filter(s => s.v > 0);
+    segs.forEach((s, k) => {
+      const h = ph * s.v / top, last = k === segs.length - 1, gap = k ? 2 : 0;
+      y -= h;
+      g += last
+        ? `<path class="sb" data-i="${i}" fill="${colors[s.j]}" d="M${x},${y + h - gap} V${y + 4} q0,-4 4,-4 H${x + w - 4} q4,0 4,4 V${y + h - gap} Z"/>`
+        : `<rect class="sb" data-i="${i}" fill="${colors[s.j]}" x="${x}" y="${y}" width="${w}" height="${Math.max(0, h - gap)}"/>`;
+    });
+    if (i % step === (n - 1) % step) g += `<text x="${x + w / 2}" y="${H - 5}" text-anchor="middle">${stMD(d)}</text>`;
+    g += `<rect class="hit" x="${pl + i * bw}" y="${pt}" width="${bw}" height="${ph + pb}" onclick="stTip('${id}',${i})"><title>${ST_TIPS[id][i]}</title></rect>`;
+  });
+  // 고른 값만 글자로: 가장 큰 날
+  const mi = tot.indexOf(Math.max(...tot));
+  if (tot[mi] > 0){ const x = pl + mi * bw + bw / 2, y = pt + ph - ph * tot[mi] / top - 5; g += `<text class="lbl" x="${x}" y="${y}" text-anchor="middle">${Math.round(tot[mi] * 10) / 10}</text>`; }
+  return `<svg id="${id}" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+function stSummary(){
+  const logs = Object.entries(S.log), studied = logs.filter(([, L]) => spentMin(L) > 0 || L.qn).length;
+  const sec = logs.reduce((a, [, L]) => a + Object.values(L.sec || {}).reduce((x, y) => x + y, 0), 0);
+  let n = 0, x = 0; for (const w of WORDS){ const s = peek(w); n += s.n || 0; x += s.x || 0; }
+  const learned = WORDS.filter(w => wStatus(w) !== 'new').length, weak = weakList().length;
+  const h = Math.floor(sec / 3600), mn = Math.round(sec % 3600 / 60);
+  const tile = (v, t) => `<div class="card"><b>${v}</b><span>${t}</span></div>`;
+  return `<div class="st-tiles">${tile(studied + '일', '공부한 날')}${tile(h ? `${h}시간 ${mn}분` : `${mn}분`, '총 공부 시간')}${tile(n, '푼 문제')}${tile(n ? Math.round((n - x) / n * 100) + '%' : '-', '한 번에 맞힌 비율')}${tile(learned + '개', '배운 단어')}${tile(weak + '개', '약점 단어')}</div>`;
+}
+function stCharts(){
+  const days = stDays(ST.range);
+  const rb = `<div class="rangebtn">${[7, 14, 30].map(r => `<button class="${ST.range === r ? 'on' : ''}" onclick="ST.range=${r};stRender()">${r}일</button>`).join('')}</div>`;
+  const mins = days.map(d => { const L = S.log[d]; return [L ? Math.round(Object.values(L.sec || {}).reduce((a, b) => a + b, 0) / 6) / 10 : 0]; });
+  const qs = days.map(d => { const L = S.log[d] || {}; return [(L.qn || 0) - (L.qx || 0), L.qx || 0]; });
+  const cnt = {}; for (const w of WORDS){ const k = wStatus(w); cnt[k] = (cnt[k] || 0) + 1; }
+  const seg = ST_STATUS.filter(x => cnt[x.k]).map(x => `<div title="${x.t} ${cnt[x.k]}개" style="flex:${cnt[x.k]};background:${x.c}"></div>`).join('');
+  const segL = ST_STATUS.map(x => `<div><i style="background:${x.c}"></i>${x.t.replace(/^\S+\s/, '')} <b>${cnt[x.k] || 0}</b></div>`).join('');
+  const ts = Object.entries(S.tstat || {}).filter(([, v]) => v[0]).map(([k, v]) => ({ k, n: v[0], a: (v[0] - v[1]) / v[0] })).sort((a, b) => a.a - b.a);
+  const tb = ts.length ? ts.map(t => `<div class="tbar"><span>${TYPE_KO[t.k] || t.k}</span><div class="tr"><i style="width:${Math.round(t.a * 100)}%"></i></div><em>${Math.round(t.a * 100)}% · ${t.n}문제</em></div>`).join('')
+    : '<p class="hint">문제를 풀면 여기에 쌓여요</p>';
+  return `<div class="st-grid">
+    <div class="card st-card"><h3>⏱ 날짜별 공부 시간 (분) ${rb}</h3><div class="sub" id="stMin-tip">막대를 누르면 그날 기록이 보여요</div>
+      ${stBars('stMin', days, mins, [ST_MIN], (d, v) => `${stMD(d)}(${stDOW(d)}) · ${v[0]}분`)}</div>
+    <div class="card st-card"><h3>✏️ 날짜별 푼 문제 ${rb}</h3><div class="sub" id="stQ-tip">막대를 누르면 그날 기록이 보여요</div>
+      ${stBars('stQ', days, qs, [ST_OK, ST_NO], (d, v) => `${stMD(d)}(${stDOW(d)}) · 한 번에 맞힘 ${v[0]} · 틀림 ${v[1]}${v[0] + v[1] ? ` (${Math.round(v[0] / (v[0] + v[1]) * 100)}%)` : ''}`)}
+      <div class="st-leg"><span><i style="background:${ST_OK}"></i>한 번에 맞힘</span><span><i style="background:${ST_NO}"></i>틀림</span></div></div>
+    <div class="card st-card"><h3>🗂 단어 상태 (${WORDS.length}개)</h3><div class="seg">${seg}</div><div class="seg-l">${segL}</div></div>
+    <div class="card st-card"><h3>🧩 문제 종류별 정답률</h3><div class="sub">정답률 낮은 순 · 한 번에 맞힌 비율</div>${tb}</div>
+  </div>`;
+}
+function stFilter(){
+  const dayOpts = ['<option value="all">모든 Day</option>', '<option value="0">처음부터 앎</option>']
+    .concat(Array.from({ length: maxDay() }, (_, i) => `<option value="${i + 1}">Day ${i + 1}</option>`)).join('');
+  const fOpts = [['all', '모든 상태'], ['wrong', '❌ 틀린 적 있음'], ['weak', '⚠️ 약점'], ['hard', '🤔 어려운 단어 표시'], ['learn', '📘 배우는 중'], ['long', '🏅 오래 기억'], ['known', '✅ 처음부터 앎'], ['new', '⬜ 아직 안 배움'], ['never', '배웠는데 문제로 안 나옴']]
+    .map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  const sOpts = [['x', '많이 틀린 순'], ['n', '많이 나온 순'], ['acc', '정답률 낮은 순'], ['recent', '최근에 본 순'], ['due', '복습 날짜 순'], ['day', 'Day 순'], ['abc', 'ABC 순']]
+    .map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+  return `<div class="card st-filter">🔎 <input id="stSearch" placeholder="영어나 뜻으로 찾기" value="${esc(ST.q)}" oninput="ST.q=this.value;stTable()">
+    <select onchange="ST.day=this.value;stTable()">${dayOpts}</select>
+    <select onchange="ST.f=this.value;stTable()">${fOpts}</select>
+    <select onchange="ST.sort=this.value;stTable()">${sOpts}</select>
+    <button class="btn" onclick="Object.assign(ST,{q:'',day:'all',f:'all',sort:'x'});stRender()">초기화</button>
+    <span class="n" id="stN"></span></div>`;
+}
+function stList(){
+  const q = ST.q.trim(), ql = q.toLowerCase();
+  const list = WORDS.filter(w => {
+    const s = peek(w), st = wStatus(w);
+    if (q && !w.w.toLowerCase().includes(ql) && !meaningText(w).includes(q)) return false;
+    if (ST.day !== 'all' && String(dayOf(w)) !== ST.day) return false;
+    if (ST.f === 'all') return true;
+    if (ST.f === 'wrong') return (s.x || 0) + (s.wrong || 0) > 0;
+    if (ST.f === 'hard') return !!s.hard;
+    if (ST.f === 'never') return st !== 'new' && !s.n;
+    return st === ST.f;
+  });
+  const P = w => peek(w), acc = w => P(w).n ? (P(w).n - (P(w).x || 0)) / P(w).n : 2;
+  const by = {
+    x: (a, b) => (P(b).x || 0) - (P(a).x || 0) || (P(b).wrong || 0) - (P(a).wrong || 0) || (P(b).n || 0) - (P(a).n || 0),
+    n: (a, b) => (P(b).n || 0) - (P(a).n || 0),
+    acc: (a, b) => acc(a) - acc(b) || (P(b).n || 0) - (P(a).n || 0),
+    recent: (a, b) => (P(b).ls || '').localeCompare(P(a).ls || ''),
+    due: (a, b) => (P(a).due || '9').localeCompare(P(b).due || '9'),
+    day: (a, b) => (dayOf(a) || 0) - (dayOf(b) || 0) || a.pi - b.pi,
+    abc: (a, b) => a.w.localeCompare(b.w)
+  };
+  return list.sort(by[ST.sort] || by.x);
+}
+function stTable(){
+  const list = stList(), box = $('#stTable'); if (!box) return;
+  $('#stN').textContent = `${list.length}개`;
+  const rows = list.map(w => {
+    const s = peek(w), st = ST_BY[wStatus(w)], d = dayOf(w), a = s.n ? Math.round((s.n - (s.x || 0)) / s.n * 100) : null;
+    return `<tr onclick="wordInfo(${w.i})"><td class="w">${w.emo || ''} ${esc(w.w)}${s.hard ? ' 🤔' : ''}</td><td class="m">${esc(meaningText(w))}</td>
+      <td>${d ? 'Day ' + d : '앎'}</td><td><span class="chip" style="background:${st.c}26;box-shadow:inset 3px 0 0 ${st.c}">${st.t}</span></td>
+      <td class="nr">${s.n || 0}</td><td class="nr">${s.x ? `<b style="color:#c2410c">${s.x}</b>` : 0}</td>
+      <td>${a == null ? '<span style="color:#cbd5e1">-</span>' : `<div class="acc"><div class="tr"><i style="width:${a}%;background:${ST_MIN}"></i></div>${a}%</div>`}</td>
+      <td class="nr">${s.wrong || 0}</td><td>${s.due ? stMD(s.due) : '-'}</td><td>${stMD(s.ls)}</td></tr>`;
+  }).join('');
+  box.innerHTML = list.length ? `<table class="st-table"><thead><tr><th>단어</th><th>뜻</th><th>Day</th><th>상태</th><th>나온 횟수</th><th>틀린 횟수</th><th>정답률</th><th>정식 테스트 틀림</th><th>다음 복습</th><th>마지막으로 본 날</th></tr></thead><tbody>${rows}</tbody></table>`
+    : '<p class="hint" style="text-align:center;padding:30px">조건에 맞는 단어가 없어요</p>';
+}
+function stRender(){
+  const el = $('#stats'); if (!el) return;
+  const y = el.scrollTop;
+  const first = Object.entries(S.log).filter(([, L]) => L.qn).map(([k]) => k).sort()[0];
+  el.innerHTML = stSummary() + (first ? '' : '<p class="hint" style="margin:-4px 0 10px">✏️ 문제별 기록(나온 횟수·틀린 횟수·정답률)은 이 화면을 만든 날부터 쌓여요. 공부 시간과 정식 테스트 틀림은 예전 기록도 들어 있어요.</p>')
+    + stCharts() + stFilter() + '<div id="stTable"></div>';
+  const sels = el.querySelectorAll('.st-filter select'); sels[0].value = ST.day; sels[1].value = ST.f; sels[2].value = ST.sort;
+  stTable(); el.scrollTop = y;
+  el.style.setProperty('--stf', el.querySelector('.st-filter').offsetHeight + 'px');
+}
+function openStats(){
+  openScreen(head('📊 공부 통계', 0, 0, false) + '<div class="list" id="stats"></div>');
+  stRender();
+}
 
 /* ---------- 약점 노트 (4칸 노트) ---------- */
 function openWeak(){
